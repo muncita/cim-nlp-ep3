@@ -45,3 +45,43 @@ def test_empty_message_400():
         json={"session_id": "test_03", "message": "   "},
     )
     assert res.status_code == 400
+
+def test_anonymize_email_only():
+    texto = "Escribeme a soporte.cliente@correo.cl para revisar"
+    limpio = anonymize_pii(texto)
+    assert "[EMAIL_TOKEN]" in limpio
+    assert "soporte.cliente@correo.cl" not in limpio
+
+
+def test_anonymize_phone_only():
+    texto = "Llamame al +56987654321 durante la tarde"
+    limpio = anonymize_pii(texto)
+    assert "[PHONE_TOKEN]" in limpio
+    assert "+56987654321" not in limpio
+
+
+def test_chat_roaming_query():
+    res = client.post(
+        "/api/v1/chat/message",
+        json={"session_id": "test_04", "message": "como activo el roaming internacional"},
+    )
+    assert res.status_code == 200
+    data = res.json()
+    assert "intent_detected" in data
+    assert isinstance(data["confidence_score"], float)
+
+
+def test_invalid_payload_422():
+    res = client.post(
+        "/api/v1/chat/message",
+        json={"session_id": "test_05"},
+    )
+    assert res.status_code == 422
+
+
+def test_metrics_summary():
+    res = client.get("/api/v1/metrics/summary")
+    assert res.status_code == 200
+    data = res.json()
+    assert "total_messages" in data
+    assert "automation_rate_pct" in data
