@@ -1,9 +1,5 @@
 # Chatbot Inteligente Multicanal con Procesamiento de Lenguaje Natural (CIM-NLP)
 
-**Asignatura:** ITY1102 – Arquitectura de Sistemas de Inteligencia Artificial  
-**Evaluación:** Evaluación Parcial N°3 (Despliegue y Optimización de Sistema IA Empresarial)  
-**Integrantes:** Monserratt Aldea, Fabian Farias, Enzo Gabrielli  
-
 ---
 
 ## 1. Descripción del Proyecto
