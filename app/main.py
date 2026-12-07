@@ -2,11 +2,25 @@ import os
 import re
 import json
 from typing import List, Optional
-from fastapi import FastAPI, HTTPException, Header
+from fastapi import FastAPI, Depends, HTTPException, Header, Security, status
+from fastapi.security import APIKeyHeader
 from pydantic import BaseModel
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics.pairwise import cosine_similarity
+
+API_KEY = os.getenv("API_KEY", "cim-nlp-secret-2026")
+api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
+
+
+async def verify_api_key(api_key: str = Security(api_key_header)):
+    if api_key != API_KEY:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Acceso denegado: API Key inválida o ausente en cabecera X-API-Key",
+        )
+    return api_key
+
 
 app = FastAPI(
     title="CIM-NLP Chatbot Empresarial API",
@@ -101,8 +115,12 @@ def healthz():
     return {"status": "ok", "service": "cim-nlp-api"}
 
 
-@app.post("/api/v1/chat/message", response_model=ChatResponse)
-def process_message(req: ChatRequest, x_api_key: Optional[str] = Header(default=None)):
+@app.post(
+    "/api/v1/chat/message",
+    response_model=ChatResponse,
+    dependencies=[Depends(verify_api_key)],
+)
+def process_message(req: ChatRequest):
     if not req.message.strip():
         raise HTTPException(status_code=400, detail="El mensaje no puede estar vacío.")
 

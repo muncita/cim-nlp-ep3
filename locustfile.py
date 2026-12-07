@@ -21,4 +21,5 @@ class ChatbotUser(HttpUser):
                 "session_id": f"user_{random.randint(1, 50)}",
                 "message": random.choice(MENSAJES),
             },
+            headers={"X-API-Key": "cim-nlp-secret-2026"}
         )

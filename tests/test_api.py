@@ -2,6 +2,7 @@ from fastapi.testclient import TestClient
 from app.main import app, anonymize_pii
 
 client = TestClient(app)
+AUTH_HEADERS = {"X-API-Key": "cim-nlp-secret-2026"}
 
 
 def test_healthz():
@@ -23,6 +24,7 @@ def test_chat_balance():
     res = client.post(
         "/api/v1/chat/message",
         json={"session_id": "test_01", "message": "cual es mi saldo actual"},
+        headers=AUTH_HEADERS,
     )
     assert res.status_code == 200
     data = res.json()
@@ -34,6 +36,7 @@ def test_chat_handover_baja():
     res = client.post(
         "/api/v1/chat/message",
         json={"session_id": "test_02", "message": "quiero dar de baja mi plan"},
+        headers=AUTH_HEADERS,
     )
     assert res.status_code == 200
     assert res.json()["handover_triggered"] is True
@@ -43,6 +46,7 @@ def test_empty_message_400():
     res = client.post(
         "/api/v1/chat/message",
         json={"session_id": "test_03", "message": "   "},
+        headers=AUTH_HEADERS,
     )
     assert res.status_code == 400
 
@@ -64,6 +68,7 @@ def test_chat_roaming_query():
     res = client.post(
         "/api/v1/chat/message",
         json={"session_id": "test_04", "message": "como activo el roaming internacional"},
+        headers=AUTH_HEADERS,
     )
     assert res.status_code == 200
     data = res.json()
@@ -75,6 +80,7 @@ def test_invalid_payload_422():
     res = client.post(
         "/api/v1/chat/message",
         json={"session_id": "test_05"},
+        headers=AUTH_HEADERS,
     )
     assert res.status_code == 422
 
@@ -85,3 +91,10 @@ def test_metrics_summary():
     data = res.json()
     assert "total_messages" in data
     assert "automation_rate_pct" in data
+
+def test_unauthorized_without_api_key():
+    response = client.post(
+        "/api/v1/chat/message",
+        json={"session_id": "sess_unauth", "message": "Hola, quiero ver mi saldo"},
+    )
+    assert response.status_code == 401
